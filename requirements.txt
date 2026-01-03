@@ -1,5 +1,5 @@
 # --- core ---
-gunicorn==21.2.0
+gunicorn==22.0.0
 attrs==23.2.0
 beautifulsoup4==4.12.3
 blinker==1.7.0
