@@ -6,10 +6,10 @@ from datetime import datetime
 from pyquotex.config import credentials
 from pyquotex.stable_api import Quotex
 import threading
-
+import queue
+import time
 
 app = Flask(__name__)
-
 
 # ==================== CONFIGURATION ====================
 TIMEFRAME = 60  # 1 minute in seconds
@@ -30,35 +30,28 @@ SYMBOLS = [
 
 EXPIRY_SECONDS = 60
 
-# Extra filters
-RSI_PERIOD = 14
-RSI_UPPER = 70  # avoid buying when overbought in uptrend
-RSI_LOWER = 30  # avoid selling when oversold in downtrend
-ATR_PERIOD = 14
-MIN_ATR_PRICE_RATIO = 0.00002  # minimum ATR relative to price to ensure enough volatility
-
 # Trend Detection Parameters
 TREND_EMA_FAST = 20  # Fast EMA for trend
 TREND_EMA_SLOW = 50  # Slow EMA for trend
-TREND_LOOKBACK = 10  # Candles to confirm trend direction
-MIN_TREND_STRENGTH = 0.5  # Minimum trend strength (0-1) - REDUCED from 0.7
+TREND_LOOKBACK = 15  # Candles to confirm trend direction
+MIN_TREND_STRENGTH = 0.7  # Minimum trend strength (0-1) - REDUCED from 0.7
 
 # Key Level Detection Parameters
 LOOKBACK_PERIOD = 100  # Candles to analyze for key levels
-TOUCH_TOLERANCE = 0.002  # 0.2% tolerance - INCREASED from 0.15%
+TOUCH_TOLERANCE = 0.0012  # 0.2% tolerance - INCREASED from 0.15%
 MIN_TOUCHES = 3  # Minimum touches to confirm a key level - REDUCED from 3
-LEVEL_STRENGTH_THRESHOLD = 0.6  # Minimum strength score - REDUCED from 0.75
+LEVEL_STRENGTH_THRESHOLD = 0.7  # Minimum strength score - REDUCED from 0.75
 
 # Candlestick Pattern Parameters
-MIN_ENGULFING_RATIO = 1.1  # REDUCED from 1.2 for more signals
-MAX_WICK_RATIO = 0.4  # INCREASED from 0.3 to allow slightly larger wicks
-MIN_BODY_SIZE = 0.0003  # REDUCED from 0.0005 (3 pips instead of 5)
-MIN_HAMMER_RATIO = 1.8  # REDUCED from 2.0
+MIN_ENGULFING_RATIO = 1.7  # REDUCED from 1.2 for more signals
+MAX_WICK_RATIO = 0.20  # INCREASED from 0.3 to allow slightly larger wicks
+MIN_BODY_SIZE = 0.0005  # REDUCED from 0.0005 (3 pips instead of 5)
+MIN_HAMMER_RATIO = 2.5  # REDUCED from 2.0
 MIN_STAR_RATIO = 2.0  # Body must be in top/bottom 1/3 of range
-PIERCING_RATIO = 0.4  # REDUCED from 0.5 - must pierce at least 40%
+PIERCING_RATIO = 0.65  # REDUCED from 0.5 - must pierce at least 40%
 
 # Trading Parameters
-MIN_SIGNAL_STRENGTH = 0.70  # REDUCED from 0.85 - more lenient
+MIN_SIGNAL_STRENGTH = 0.80  # REDUCED from 0.85 - more lenient
 MAX_TRADES_PER_HOUR = 8
 COOLDOWN_MINUTES = 5
 
@@ -82,33 +75,6 @@ bot_state = {
 def calculate_ema(data, period):
     """Calculate Exponential Moving Average"""
     return data.ewm(span=period, adjust=False).mean()
-
-
-def calculate_rsi(series, period=RSI_PERIOD):
-    """Calculate RSI for a pandas Series of closes."""
-    delta = series.diff().dropna()
-    up = delta.clip(lower=0)
-    down = -1 * delta.clip(upper=0)
-    ma_up = up.ewm(alpha=1/period, adjust=False).mean()
-    ma_down = down.ewm(alpha=1/period, adjust=False).mean()
-    rs = ma_up / ma_down
-    rsi = 100 - (100 / (1 + rs))
-    # pad with NaN for alignment
-    return rsi.reindex(series.index)
-
-
-def calculate_atr(df, period=ATR_PERIOD):
-    """Calculate ATR from a dataframe with high, low, close columns."""
-    high = df['high']
-    low = df['low']
-    close = df['close']
-    prev_close = close.shift(1)
-    tr1 = high - low
-    tr2 = (high - prev_close).abs()
-    tr3 = (low - prev_close).abs()
-    tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
-    atr = tr.ewm(span=period, adjust=False).mean()
-    return atr
 
 def detect_trend(df):
     """
@@ -679,7 +645,7 @@ def detect_all_bearish_patterns(df):
 def generate_signals(df):
     if len(df) < LOOKBACK_PERIOD:
         return None, 0, "insufficient_data", None, None, 0, None
-    # Basic trend & level checks
+
     trend_direction, trend_strength = detect_trend(df)
     if trend_strength < MIN_TREND_STRENGTH:
         return None, 0, "weak_trend", None, trend_direction, trend_strength, None
@@ -692,30 +658,6 @@ def generate_signals(df):
     bullish_pattern, bull_strength = detect_all_bullish_patterns(df)
     bearish_pattern, bear_strength = detect_all_bearish_patterns(df)
 
-    # Additional filters: RSI and ATR
-    try:
-        rsi_series = calculate_rsi(df['close'])
-        current_rsi = float(rsi_series.iloc[-1]) if not pd.isna(rsi_series.iloc[-1]) else None
-    except Exception:
-        current_rsi = None
-
-    try:
-        atr_series = calculate_atr(df)
-        current_atr = float(atr_series.iloc[-1]) if not pd.isna(atr_series.iloc[-1]) else None
-    except Exception:
-        current_atr = None
-
-    # Volatility filter
-    if current_atr is None or current_atr < (current_price * MIN_ATR_PRICE_RATIO):
-        return None, 0, "low_volatility", None, trend_direction, trend_strength, None
-
-    # RSI filter to avoid overbought/oversold entries
-    if current_rsi is not None:
-        if trend_direction == 'uptrend' and current_rsi > RSI_UPPER:
-            return None, 0, "rsi_overbought", None, trend_direction, trend_strength, None
-        if trend_direction == 'downtrend' and current_rsi < RSI_LOWER:
-            return None, 0, "rsi_oversold", None, trend_direction, trend_strength, None
-
     signal = None
     strength = 0
     matched_level = None
@@ -725,7 +667,6 @@ def generate_signals(df):
         level_price = level['price']
         distance = abs(current_price - level_price) / level_price
 
-        # Tight proximity to the level
         if distance < TOUCH_TOLERANCE:
             if trend_direction == 'uptrend' and bullish_pattern and level['type'] == 'support':
                 signal = 'call'
@@ -760,17 +701,6 @@ async def get_candles(client, symbol):
         for col in required_cols:
             if col not in df.columns:
                 return None
-        # Ensure numeric dtype for calculations
-        for col in required_cols:
-            df[col] = pd.to_numeric(df[col], errors='coerce')
-
-        # Drop rows with NaNs in essential columns
-        df = df.dropna(subset=required_cols)
-
-        if df.empty:
-            return None
-
-        df = df.reset_index(drop=True)
         return df
     except Exception as e:
         print(f"Error fetching candles for {symbol}: {e}")
@@ -934,54 +864,23 @@ def index():
 
 @app.route('/api/status')
 def get_status():
-    total_trades = bot_state.get('wins', 0) + bot_state.get('losses', 0)
-    win_rate = (bot_state.get('wins', 0) / total_trades * 100) if total_trades > 0 else 0
-
-    # Sanitize last_signal and recent_trades for JSON
-    def sanitize_signal(sig):
-        if not sig:
-            return None
-        out = {}
-        for k, v in sig.items():
-            if isinstance(v, (np.generic,)):
-                out[k] = v.item()
-            elif isinstance(v, (datetime,)):
-                out[k] = v.isoformat()
-            elif isinstance(v, tuple):
-                # pattern sometimes returned as (name, strength)
-                out[k] = v[0] if len(v) > 0 else None
-            else:
-                out[k] = v
-        return out
-
-    def sanitize_trade(t):
-        out = {}
-        for k, v in t.items():
-            if isinstance(v, (np.generic,)):
-                out[k] = v.item()
-            elif isinstance(v, datetime):
-                out[k] = v.isoformat()
-            else:
-                out[k] = v
-        return out
-
-    last_signal = sanitize_signal(bot_state.get('last_signal'))
-    recent_trades = [sanitize_trade(t) for t in bot_state.get('recent_trades', [])]
+    total_trades = bot_state['wins'] + bot_state['losses']
+    win_rate = (bot_state['wins'] / total_trades * 100) if total_trades > 0 else 0
 
     return jsonify({
-        'running': bot_state.get('running', False),
-        'connected': bot_state.get('connected', False),
-        'balance': float(bot_state.get('balance', 0.0)),
-        'wins': int(bot_state.get('wins', 0)),
-        'losses': int(bot_state.get('losses', 0)),
+        'running': bot_state['running'],
+        'connected': bot_state['connected'],
+        'balance': bot_state['balance'],
+        'wins': bot_state['wins'],
+        'losses': bot_state['losses'],
         'win_rate': round(win_rate, 2),
-        'total_profit': round(float(bot_state.get('total_profit', 0.0)), 2),
-        'signal_count': int(bot_state.get('signal_count', 0)),
-        'trade_count': int(bot_state.get('trade_count', 0)),
-        'active_trade': bool(bot_state.get('active_trade', False)),
-        'last_signal': last_signal,
-        'recent_trades': recent_trades,
-        'status_message': bot_state.get('status_message', '')
+        'total_profit': round(bot_state['total_profit'], 2),
+        'signal_count': bot_state['signal_count'],
+        'trade_count': bot_state['trade_count'],
+        'active_trade': bot_state['active_trade'],
+        'last_signal': bot_state['last_signal'],
+        'recent_trades': bot_state['recent_trades'],
+        'status_message': bot_state['status_message']
     })
 
 @app.route('/api/start', methods=['POST'])
