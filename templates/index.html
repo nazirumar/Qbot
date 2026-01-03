@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot Dashboard</title>
+    <!-- Import Inter Font for professional typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            
+            --color-success: #10b981; /* Emerald 500 */
+            --color-danger: #ef4444;  /* Red 500 */
+            --color-primary: #6366f1; /* Indigo 500 */
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* Grid Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: #475569;
+        }
+
+        .card h2 {
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-left: 4px solid var(--color-primary);
+            padding-left: 12px;
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            position: relative;
+        }
+
+        .status-indicator::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: pulse-ring 2s infinite;
+        }
+
+        .status-running {
+            background: var(--color-success);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+        
+        .status-running::after {
+            border: 2px solid var(--color-success);
+        }
+
+        .status-stopped {
+            background: var(--color-danger);
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+        }
+
+        .status-stopped::after {
+            border: 2px solid var(--color-danger);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* Stats Rows */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 1rem;
+            font-feature-settings: "tnum"; /* Monospace numbers */
+        }
+
+        .profit-positive { color: var(--color-success); }
+        .profit-negative { color: var(--color-danger); }
+
+        /* Controls / Buttons */
+        .controls {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-start {
+            background: var(--color-success);
+            color: #064e3b; /* Dark green text for contrast */
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-stop {
+            background: var(--color-danger);
+            color: #7f1d1d; /* Dark red text for contrast */
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Signal Card */
+        .signal-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-top: 10px;
+        }
+
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .signal-header strong {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .signal-type-call {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--color-success);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .signal-type-put {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--color-danger);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Table Styles */
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* Allow horizontal scroll on mobile */
+        }
+
+        .trades-table {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 600px; /* Ensure table doesn't squash */
+        }
+
+        .trades-table th {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .trades-table th:first-child { border-top-left-radius: 8px; }
+        .trades-table th:last-child { border-top-right-radius: 8px; }
+
+        .trades-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .trades-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .trades-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-win {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-loss {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px;
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        /* Loading Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .loading {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.75rem; }
+            .dashboard { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+            .btn { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Trading Bot Dashboard</h1>
+            <p>Multi-Pattern Trend-Following Strategy</p>
+        </div>
+
+        <div class="dashboard">
+            <!-- Bot Status Card -->
+            <div class="card">
+                <h2>Bot Status</h2>
+                <div class="stat-row">
+                    <span class="stat-label">Status</span>
+                    <span class="stat-value">
+                        <span id="status-indicator" class="status-indicator status-stopped"></span>
+                        <span id="status-text">Stopped</span>
+                    </span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Connection</span>
+                    <span class="stat-value" id="connection-status">Disconnected</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Balance</span>
+                    <span class="stat-value" id="balance">$0.00</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Message</span>
+                    <span class="stat-value" id="status-message" style="font-size: 0.85rem; color: var(--text-muted);">Bot not started</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-start" onclick="startBot()">▶ Start Bot</button>
+                    <button class="btn btn-stop" onclick="stopBot()">⏹ Stop Bot</button>
+                </div>
+            </div>
+
+            <!-- Performance Card -->
+            <div class="card">
+                <h2>Performance</h2>
+                <div class="stat-row">
+                    <span class="stat-label">Wins</span>
+                    <span class="stat-value profit-positive" id="wins">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Losses</span>
+                    <span class="stat-value profit-negative" id="losses">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Win Rate</span>
+                    <span class="stat-value" id="win-rate">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Total P&L</span>
+                    <span class="stat-value" id="total-profit">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Activity Card -->
+            <div class="card">
+                <h2>Activity</h2>
+                <div class="stat-row">
+                    <span class="stat-label">Signals Detected</span>
+                    <span class="stat-value" id="signal-count">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Trades Executed</span>
+                    <span class="stat-value" id="trade-count">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Active Trade</span>
+                    <span class="stat-value" id="active-trade">No</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest Signal Section -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h2>Latest Signal</h2>
+            <div id="latest-signal">
+                <p class="empty-state">No signals yet</p>
+            </div>
+        </div>
+
+        <!-- Recent Trades Section -->
+        <div class="card">
+            <h2>Recent Trades</h2>
+            <div class="table-container">
+                <table class="trades-table" id="trades-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Symbol</th>
+                            <th>Signal</th>
+                            <th>Pattern</th>
+                            <th>Strength</th>
+                            <th>Result</th>
+                            <th>P&L</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trades-body">
+                        <tr>
+                            <td colspan="7" class="empty-state">No trades yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNCHANGED JAVASCRIPT LOGIC -->
+    <script>
+        function updateDashboard() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    // Update status
+                    const indicator = document.getElementById('status-indicator');
+                    const statusText = document.getElementById('status-text');
+                    if (data.running) {
+                        indicator.className = 'status-indicator status-running';
+                        statusText.textContent = 'Running';
+                    } else {
+                        indicator.className = 'status-indicator status-stopped';
+                        statusText.textContent = 'Stopped';
+                    }
+
+                    // Update connection
+                    document.getElementById('connection-status').textContent =
+                        data.connected ? 'Connected' : 'Disconnected';
+
+                    // Update balance
+                    document.getElementById('balance').textContent = '$' + data.balance.toFixed(2);
+
+                    // Update message
+                    document.getElementById('status-message').textContent = data.status_message;
+
+                    // Update performance
+                    document.getElementById('wins').textContent = data.wins;
+                    document.getElementById('losses').textContent = data.losses;
+                    document.getElementById('win-rate').textContent = data.win_rate + '%';
+
+                    const profitEl = document.getElementById('total-profit');
+                    profitEl.textContent = '$' + data.total_profit.toFixed(2);
+                    profitEl.className = 'stat-value ' + (data.total_profit >= 0 ? 'profit-positive' : 'profit-negative');
+
+                    // Update activity
+                    document.getElementById('signal-count').textContent = data.signal_count;
+                    document.getElementById('trade-count').textContent = data.trade_count;
+                    document.getElementById('active-trade').textContent = data.active_trade ? 'Yes' : 'No';
+
+                    // Update latest signal
+                    if (data.last_signal) {
+                        const signal = data.last_signal;
+                        const signalHtml = `
+                            <div class="signal-card">
+                                <div class="signal-header">
+                                    <strong>${signal.symbol}</strong>
+                                    <span class="signal-type-${signal.signal}">${signal.signal.toUpperCase()}</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>Pattern</span>
+                                    <span><strong>${signal.pattern}</strong></span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>Strength</span>
+                                    <span><strong>${(signal.strength * 100).toFixed(1)}%</strong></span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>Trend</span>
+                                    <span><strong>${signal.trend_direction}</strong></span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>Level</span>
+                                    <span><strong>${signal.level_type} @ ${signal.level_price.toFixed(5)}</strong></span>
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('latest-signal').innerHTML = signalHtml;
+                    }
+
+                    // Update trades table
+                    if (data.recent_trades && data.recent_trades.length > 0) {
+                        const tbody = document.getElementById('trades-body');
+                        tbody.innerHTML = data.recent_trades.map(trade => {
+                            const time = new Date(trade.time).toLocaleTimeString();
+                            const resultBadge = trade.result === 'win' ?
+                                '<span class="badge badge-win">WIN</span>' :
+                                trade.result === 'loss' ?
+                                    '<span class="badge badge-loss">LOSS</span>' :
+                                    '<span class="badge badge-pending">PENDING</span>';
+                            const profit = trade.profit ?
+                                (trade.profit > 0 ? '+$' : '-$') + Math.abs(trade.profit).toFixed(2) :
+                                '-';
+
+                            return `
+                                <tr>
+                                    <td>${time}</td>
+                                    <td>${trade.symbol}</td>
+                                    <td><strong>${trade.signal.toUpperCase()}</strong></td>
+                                    <td>${trade.pattern || '-'}</td>
+                                    <td>${(trade.strength * 100).toFixed(1)}%</td>
+                                    <td>${resultBadge}</td>
+                                    <td>${profit}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function startBot() {
+            fetch('/api/start', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    updateDashboard();
+                });
+        }
+
+        function stopBot() {
+            fetch('/api/stop', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    updateDashboard();
+                });
+        }
+
+        // Update dashboard every 2 seconds
+        setInterval(updateDashboard, 2000);
+        updateDashboard();
+    </script>
+</body>
+
+</html>

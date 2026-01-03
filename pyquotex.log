@@ -1,0 +1,170 @@
+2026-01-01 23:43:13,306 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:33:17,714 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:35:10,837 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:35:28,458 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:35:31,494 - __main__ - INFO - Establishing connection...
+2026-01-02 11:35:31,495 - __main__ - INFO - Attempting to connect to Quotex API...
+2026-01-02 11:36:13,118 - __main__ - CRITICAL - Unexpected error occurred during command execution: 
+Traceback (most recent call last):
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 595, in main
+    await cli.get_realtime_price(args.asset)
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 88, in wrapper
+    check, reason = await self._connect_with_retry(max_attempts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 131, in _connect_with_retry
+    check, reason = await self.client.connect()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\stable_api.py", line 234, in connect
+    await self.api.authenticate()
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\api.py", line 439, in authenticate
+    status, msg = await login(
+                  ^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 166, in __call__
+    status, msg = await self._post(data)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 135, in _post
+    await self.awaiting_pin(data, input_message)
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 61, in awaiting_pin
+    await self.awaiting_pin(data, input_message)
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 58, in awaiting_pin
+    code = input(input_message)
+           ^^^^^^^^^^^^^^^^^^^^
+EOFError
+2026-01-02 11:38:20,896 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:38:31,525 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 11:38:34,547 - __main__ - INFO - Establishing connection...
+2026-01-02 11:38:34,548 - __main__ - INFO - Attempting to connect to Quotex API...
+2026-01-02 11:39:02,758 - websocket - INFO - Websocket connected
+2026-01-02 11:39:02,865 - pyquotex.ws.client - INFO - Websocket client connected.
+2026-01-02 11:39:05,397 - __main__ - INFO - Connected successfully: Websocket connected successfully!!!
+2026-01-02 11:39:05,398 - __main__ - INFO - Getting real-time price for EURJPY_otc.
+2026-01-02 11:39:05,398 - __main__ - INFO - Asset EURJPY_otc is open. Starting real-time price monitoring.
+2026-01-02 14:52:02,570 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 14:52:25,685 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 14:52:28,741 - __main__ - INFO - Establishing connection...
+2026-01-02 14:52:28,742 - __main__ - INFO - Attempting to connect to Quotex API...
+2026-01-02 14:52:31,842 - websocket - INFO - Websocket connected
+2026-01-02 14:52:31,925 - pyquotex.ws.client - INFO - Websocket client connected.
+2026-01-02 14:52:33,389 - pyquotex.ws.client - INFO - Disconnection event triggered by the platform, causing automatic reconnection.
+2026-01-02 14:52:33,391 - pyquotex.ws.client - INFO - Websocket connection closed.
+2026-01-02 14:52:58,017 - pyquotex.ws.client - ERROR - [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+2026-01-02 14:52:58,017 - websocket - INFO - [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond - reconnect
+2026-01-02 14:52:58,718 - websocket - DEBUG - Calling dispatcher reconnect [4 frames in stack]
+2026-01-02 14:52:58,720 - websocket - INFO - reconnect() - retrying in 5 seconds [5 frames in stack]
+2026-01-02 14:52:58,791 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000206D4907FE0>: Failed to establish a new connection: [WinError 10065] A socket operation was attempted to an unreachable host')': /pt/sign-in/modal/
+2026-01-02 14:53:00,794 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000206D4930170>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)")': /pt/sign-in/modal/
+2026-01-02 14:53:03,723 - websocket - INFO - [Errno 11001] getaddrinfo failed - reconnect
+2026-01-02 14:53:03,726 - websocket - DEBUG - Calling dispatcher reconnect [4 frames in stack]
+2026-01-02 14:53:03,726 - websocket - INFO - reconnect() - retrying in 5 seconds [5 frames in stack]
+2026-01-02 14:53:04,797 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000206D4930410>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)")': /pt/sign-in/modal/
+2026-01-02 14:53:04,799 - __main__ - CRITICAL - Unexpected error occurred during command execution: HTTPSConnectionPool(host='qxbroker.com', port=443): Max retries exceeded with url: /pt/sign-in/modal/ (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000206D4930590>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)"))
+Traceback (most recent call last):
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connection.py", line 198, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\util\connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Nazbeen Ai\anaconda3\Lib\socket.py", line 976, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 1093, in _validate_conn
+    conn.connect()
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connection.py", line 753, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connection.py", line 205, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: <urllib3.connection.HTTPSConnection object at 0x00000206D4930590>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\requests\adapters.py", line 667, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 871, in urlopen
+    return self.urlopen(
+           ^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 871, in urlopen
+    return self.urlopen(
+           ^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 871, in urlopen
+    return self.urlopen(
+           ^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\urllib3\util\retry.py", line 519, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='qxbroker.com', port=443): Max retries exceeded with url: /pt/sign-in/modal/ (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000206D4930590>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 595, in main
+    await cli.get_realtime_price(args.asset)
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 88, in wrapper
+    check, reason = await self._connect_with_retry(max_attempts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\app.py", line 131, in _connect_with_retry
+    check, reason = await self.client.connect()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\stable_api.py", line 240, in connect
+    return await self.connect()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\stable_api.py", line 236, in connect
+    check, reason = await self.api.connect(self.account_is_demo)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\api.py", line 528, in connect
+    await self.authenticate()
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\api.py", line 439, in authenticate
+    status, msg = await login(
+                  ^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 160, in __call__
+    "_token": self.get_token(),
+              ^^^^^^^^^^^^^^^^
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\login.py", line 42, in get_token
+    self.send_request(
+  File "d:\Crypto\Qbot\pyquotex\pyquotex\http\navigator.py", line 161, in send_request
+    self.response = self.request(
+                    ^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Crypto\Qbot\.venv\Lib\site-packages\requests\adapters.py", line 700, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='qxbroker.com', port=443): Max retries exceeded with url: /pt/sign-in/modal/ (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000206D4930590>: Failed to resolve 'qxbroker.com' ([Errno 11001] getaddrinfo failed)"))
+2026-01-02 14:57:01,799 - __main__ - INFO - Quotex client initialized successfully.
+2026-01-02 14:57:04,834 - __main__ - INFO - Establishing connection...
+2026-01-02 14:57:04,834 - __main__ - INFO - Attempting to connect to Quotex API...
+2026-01-02 14:57:09,721 - websocket - INFO - Websocket connected
+2026-01-02 14:57:09,791 - pyquotex.ws.client - INFO - Websocket client connected.
+2026-01-02 14:57:10,877 - pyquotex.ws.client - INFO - Disconnection event triggered by the platform, causing automatic reconnection.
+2026-01-02 14:57:10,880 - pyquotex.ws.client - INFO - Websocket connection closed.
+2026-01-02 14:57:15,536 - websocket - INFO - Websocket connected
+2026-01-02 14:57:15,536 - pyquotex.ws.client - INFO - Websocket client connected.
+2026-01-02 14:58:03,557 - websocket - DEBUG - Sending ping
+2026-01-02 14:58:27,571 - websocket - DEBUG - Sending ping
+2026-01-02 14:58:51,575 - websocket - DEBUG - Sending ping
+2026-01-02 14:59:15,590 - websocket - DEBUG - Sending ping
+2026-01-02 14:59:39,595 - websocket - DEBUG - Sending ping
+2026-01-02 15:00:03,607 - websocket - DEBUG - Sending ping
+2026-01-02 15:00:27,622 - websocket - DEBUG - Sending ping
+2026-01-02 15:00:51,634 - websocket - DEBUG - Sending ping
